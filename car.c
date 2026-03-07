@@ -15,13 +15,14 @@ void ApplyGravity(Car* car, float gravity, float dt){
 void CarGas(Car* car, float gas){
 	gas = gas * car->carPower.enginePower;
 	car->wheels[BACK].velocity.x += gas;
+	car->wheels[FRONT].velocity.x += gas*2;
 }
 
 void UpdateCar(Car* car, float dt, float gravity, float friction, float screenHeight, float screenWidth){
 	
 		if(IsKeyDown(KEY_RIGHT))
 		{
-			if(car->wheels[FRONT].velocity.x<3000)
+			if(car->wheels[BACK].velocity.x<300)
 				CarGas(car, 1.0f);
 		}
 	
@@ -41,7 +42,7 @@ void UpdateCar(Car* car, float dt, float gravity, float friction, float screenHe
 			car->wheels[i].position.y += car->wheels[i].velocity.y*dt;
 			car->wheels[i].position.x += car->wheels[i].velocity.x*dt;
 	}
-	DetectCollisionWheel(&car->wheels[BACK]);
+	
 	if(car->wheels[FRONT].onAir)
 		ApplyGravityWheel(&car->wheels[FRONT], gravity, dt);
 	
@@ -74,12 +75,12 @@ void UpdateCar(Car* car, float dt, float gravity, float friction, float screenHe
 	Vector2 distance = Vector2Subtract(car->wheels[FRONT].position, car->wheels[BACK].position);
 	float distanceL = Vector2Length(distance);
 	if (distanceL <0.1f) distance = (Vector2){1.0f, 0.0f};
-	if(distance.x <1.0f && car->wheels[BACK].velocity.x >= 0) distance = (Vector2){1.0f, 0.0f};
 	Vector2 direction = Vector2Normalize(distance);
 	Vector2 corrected = Vector2Scale(direction, car->axleLength);
 	car->wheels[FRONT].position = Vector2Add(car->wheels[BACK].position, corrected);
 	
 	DetectCollisionWheel(&car->wheels[FRONT]);
+	DetectCollisionWheel(&car->wheels[BACK]);
 }
 
 void DrawCar(Car* car){

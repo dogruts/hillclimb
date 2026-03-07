@@ -15,7 +15,7 @@ const int screenHeight = 600;
 const Vector2 screenv = {screenWidth, screenHeight};
 
 static const float gravity = 800.0f;
-const float friction = 0.99f;
+const float friction = 0.999f;
 int gameOver = 0;
 
 
