@@ -15,6 +15,7 @@ typedef struct{
 	Color color;
 	float rotation;
 	Vector2 oldPos;
+	float base;
 }Wheel;
 
 typedef struct{
@@ -59,5 +60,8 @@ void CarInit(Car* car);
 Vector2 GetSlopeV(Wheel *wheel, float base);
 void FixDistance(Wheel *wheel, Wheel* backWheel, float offset);
 void GetSlope(Wheel* wheel, float friction, float gravity, float dt, float screenHeight, float screenWidth);
+void GetInputs(Car *car);
+void FixAxle(Car *car);
+void UpdateBodyFromWheels(Car *car);
 
 #endif

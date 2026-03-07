@@ -15,32 +15,14 @@ void ApplyGravity(Car* car, float gravity, float dt){
 void CarGas(Car* car, float gas){
 	gas = gas * car->carPower.enginePower;
 	car->wheels[BACK].velocity.x += gas;
-	car->wheels[FRONT].velocity.x += gas*2;
 }
 
 void UpdateCar(Car* car, float dt, float gravity, float friction, float screenHeight, float screenWidth){
-	
-		if(IsKeyDown(KEY_RIGHT))
-		{
-			if(car->wheels[BACK].velocity.x<300)
-				CarGas(car, 1.0f);
-		}
-	
-	if(IsKeyDown(KEY_LEFT))
-	{
-		if(car->wheels[FRONT].velocity.x > 0)
-		{
-			CarGas(car, -0.2f);
-		}
-		else
-		{
-			if(car->wheels[FRONT].velocity.x>-200)
-				CarGas(car, -1.0f);
-		}
-	}
-	for(int i=0; i<1; i++){
+	GetInputs(car);
+	for(int i=0; i<2; i++){
 			car->wheels[i].position.y += car->wheels[i].velocity.y*dt;
 			car->wheels[i].position.x += car->wheels[i].velocity.x*dt;
+			car->wheels[i].base = GetBase(car->wheels[i].position.x);
 	}
 	
 	if(car->wheels[FRONT].onAir)
@@ -67,17 +49,11 @@ void UpdateCar(Car* car, float dt, float gravity, float friction, float screenHe
 	
 	
 	
-	car->body.rec.x = car->body.position.x;
-	car->body.rec.y = car->body.position.y;
+	UpdateBodyFromWheels(car);
 	
 	
 
-	Vector2 distance = Vector2Subtract(car->wheels[FRONT].position, car->wheels[BACK].position);
-	float distanceL = Vector2Length(distance);
-	if (distanceL <0.1f) distance = (Vector2){1.0f, 0.0f};
-	Vector2 direction = Vector2Normalize(distance);
-	Vector2 corrected = Vector2Scale(direction, car->axleLength);
-	car->wheels[FRONT].position = Vector2Add(car->wheels[BACK].position, corrected);
+	FixAxle(car);
 	
 	DetectCollisionWheel(&car->wheels[FRONT]);
 	DetectCollisionWheel(&car->wheels[BACK]);
@@ -87,13 +63,17 @@ void DrawCar(Car* car){
 	for(int i=0; i<2; i++){
 		DrawCircleV(car->wheels[i].position, car->wheels[i].radius, car->wheels[i].color);
 	}
-	DrawRectanglePro(car->body.rec, (Vector2){car->body.position.x/2.0f, car->body.position.y/2.0f}, car->body.rotation, car->body.color);
+	DrawRectanglePro(
+					 car->body.rec,
+					 (Vector2){car->body.width -car->axleLength, car->body.height -20.0f},  // center origin
+					 car->body.rotation,
+					 car->body.color
+					 );
 }
 
 void DetectCollisionWheel(Wheel* wheel){
-	float base = GetBase(wheel->position.x);
-	if(wheel->position.y+wheel->radius-2.0f >= base){
-		wheel->position.y = base-wheel->radius;
+	if(wheel->position.y+wheel->radius-2.0f >= wheel->base){
+		wheel->position.y = wheel->base-wheel->radius;
 		wheel->onAir = 0;
 	}
 	else
@@ -107,7 +87,6 @@ void ApplyGravityWheel(Wheel* wheel, float gravity, float dt){
 void ApplyGravityBody(Body* body, float gravity){
 	float dt = GetFrameTime();
 	body->velocity.y = body->velocity.y + gravity*dt;
-	body->position.y = body->velocity.y + body->position.y;
 }
 
 Vector2 GetCarPos(Car* car){
@@ -133,8 +112,8 @@ void CarInit(Car* car){
 	Wheel* backWheel = &backWheelObj;
 	Body* body = &bodyObj;
 	Power* carpower = &carpowerObj;
-	
-
+	Rectangle rec;
+		
 	
 	car->body = *body;
 	carpower->fuel = 100.0f;
@@ -143,22 +122,32 @@ void CarInit(Car* car){
 	carpower->tirePower = 1.0f;
 	car->carPower = *carpower;
 	car->axleLength = 100.0f;
-
+	car->body.width = car->axleLength;
+	car->body.height = 50;
+	car->body.color = BLACK;
+	car->body.rec = (Rectangle){
+		car->body.position.x,
+		car->body.position.y,
+		car->body.width,
+		car->body.height
+	};
 	//front wheel
 	car->wheels[FRONT] = *wheel;
 	car->wheels[FRONT].radius = 20.0f;
 	car->wheels[FRONT].position = Vector2Zero();
-	car->wheels[FRONT].velocity = (Vector2){0,0};
+	car->wheels[FRONT].velocity = (Vector2){0,GetBase(car->wheels[FRONT].position.x)-200};
 	car->wheels[FRONT].onAir = 0;
 	car->wheels[FRONT].color = BLACK;
+	car->wheels[FRONT].base = GetBase(car->wheels[FRONT].position.x);
 	
 	//back wheel
 	car->wheels[BACK] = *backWheel;
-	car->wheels[BACK].position = (Vector2){car->wheels[FRONT].position.x-car->axleLength, car->wheels[FRONT].position.y};
+	car->wheels[BACK].position = (Vector2){car->wheels[FRONT].position.x-car->axleLength, GetBase(car->wheels[FRONT].position.x)-200};
 	car->wheels[BACK].velocity = (Vector2){0,0};
 	car->wheels[BACK].onAir = 0;
 	car->wheels[BACK].radius = 20.0f;
 	car->wheels[BACK].color = BLACK;
+	car->wheels[BACK].base = GetBase(car->wheels[BACK].position.x);
 }
 
 Vector2 GetSlopeV(Wheel *wheel, float base){
@@ -181,3 +170,59 @@ void GetSlope(Wheel* wheel, float friction, float gravity, float dt, float scree
 	wheel->velocity.y = vel.y * gravity*dt;
 }
 
+void GetInputs(Car *car){
+			if(IsKeyDown(KEY_RIGHT))
+			{
+				if(car->wheels[BACK].velocity.x<500)
+					CarGas(car, 1.0f);
+			}
+	
+	if(IsKeyDown(KEY_LEFT))
+	{
+		if(car->wheels[FRONT].velocity.x > 0)
+		{
+			CarGas(car, -0.2f);
+		}
+		else
+		{
+			if(car->wheels[FRONT].velocity.x>-200)
+				CarGas(car, -1.0f);
+		}
+	}
+}
+
+void FixAxle(Car *car){
+	Vector2 distance = Vector2Subtract(car->wheels[FRONT].position, car->wheels[BACK].position);
+	float distanceL = Vector2Length(distance);
+	if (distanceL <0.1f) distance = (Vector2){1.0f, 0.0f};
+	Vector2 direction = Vector2Normalize(distance);
+	Vector2 corrected = Vector2Scale(direction, car->axleLength);
+	car->wheels[FRONT].position = Vector2Add(car->wheels[BACK].position, corrected);
+}
+
+void UpdateBodyFromWheels(Car *car) {
+	// midpoint between wheels
+	Vector2 mid = {
+	(car->wheels[FRONT].position.x + car->wheels[BACK].position.x) * 0.5f,
+	(car->wheels[FRONT].position.y + car->wheels[BACK].position.y) * 0.5f
+};
+	
+	// angle of axle
+	float angle = atan2f(
+						 car->wheels[FRONT].position.y - car->wheels[BACK].position.y,
+						 car->wheels[FRONT].position.x - car->wheels[BACK].position.x
+						 );
+	
+	// perpendicular up from axle
+	Vector2 up = { sinf(angle), -cosf(angle) };
+	float bodyHeight = 35.0f;
+	
+	// place body above midpoint
+	car->body.position.x = mid.x + up.x * bodyHeight;
+	car->body.position.y = mid.y + up.y * bodyHeight;
+	car->body.rotation   = angle * RAD2DEG;
+	
+	// sync rec
+	car->body.rec.x = car->body.position.x - car->body.width  / 2.0f;
+	car->body.rec.y = car->body.position.y - car->body.height / 2.0f;
+}

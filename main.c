@@ -47,8 +47,11 @@ int main()
 		
 		//GAME LOOP
 		
-		camera->target = car->wheels[FRONT].position;
-
+		camera->target = (Vector2){
+			(car->wheels[FRONT].position.x + car->wheels[BACK].position.x) * 0.5f,
+			(car->wheels[FRONT].position.y + car->wheels[BACK].position.y) * 0.5f
+		};
+		
 		float dt = GetFrameTime();
 		
 		
