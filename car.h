@@ -42,8 +42,8 @@ void ApplyGravityBody(Body* body, float gravity);
 void DetectCollisionWheel(Wheel* wheel);
 Vector2 GetCarPos(Car* car);
 void SetCarPos(Car *car);
-
-
+void CarInit(Car* car);
+Vector2 GetSlopeV(Wheel *wheel, float base);
 
 
 #endif

@@ -79,3 +79,42 @@ void SetCarPos(Car *car){
 	Vector2 carPos = GetCarPos(car);
 	car->position = carPos;
 }
+
+void CarInit(Car* car){
+	Wheel wheelObj = {0};
+	Wheel backWheelObj = {0};
+	Body bodyObj = {0};
+	Wheel* wheel = &wheelObj;
+	Wheel* backWheel = &backWheelObj;
+	Body* body = &bodyObj;
+	
+	car->wheel = *wheel;
+	car->backWheel = *backWheel;
+	car->body = *body;
+	car->fuel = 100.0f;
+	car->enginePower = 1.0f;
+	car->suspensionPower = 1.0f;
+	car->tirePower = 1.0f;
+	
+
+	
+	car->wheel.radius = 20.0f;
+	
+	car->backWheel.radius = 20.0f;
+	
+	car->wheel.position = (Vector2){0,20};
+	car->wheel.velocity = (Vector2){0,0};
+	car->wheel.onAir = 0;
+	car->wheel.color = BLACK;
+	car->backWheel.onAir = 0;
+	
+	car->backWheel.color = BLACK;
+}
+
+Vector2 GetSlopeV(Wheel *wheel, float base){
+	float nextBase = GetBase(wheel->position.x+1.0f);
+	Vector2 tangent = (Vector2){1.0f, nextBase-base};
+	tangent = (Vector2){-tangent.y, tangent.x};
+	//Vector2 vel = Vector2Normalize(tangent);
+	return tangent;
+}

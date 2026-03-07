@@ -1,8 +1,11 @@
+
+
 #include "raylib.h"
 #include "raymath.h"
 #include <math.h>
 #include "car.h"
 #include "terrain.h"
+
 
 #define MAX_POINT 200
 
@@ -12,68 +15,35 @@ const int screenHeight = 600;
 
 Vector2 screenv = {screenWidth, screenHeight};
 
-const float gravity = 1000.0f;
+static const float gravity = 800.0f;
+float friction = 0.8f;
 int gameOver = 0;
+
 
 int main()
 {
 	//INIT
 	InitWindow(screenWidth, screenHeight, "Car");
-	
+	//SetTargetFPS(60);
 	HideCursor();
 	
 	//pointers
 	Car carObj = {0};
 	Car* car = &carObj;
 	
-	Wheel wheelObj = {0};
-	Wheel backWheelObj = {0};
-	Body bodyObj = {0};
+	CarInit(car);
+	
 	Camera2D cameraObj = {0};
-	Rectangle recObj = {0};
-	Wheel* wheel = &wheelObj;
-	Wheel* backWheel = &backWheelObj;
-	Body* body = &bodyObj;
 	Camera2D* camera = &cameraObj;
-	Rectangle* rec = &recObj;
-	
-	car->wheel = *wheel;
-	car->backWheel = *backWheel;
-	car->body = *body;
-	car->fuel = 100.0f;
-	car->enginePower = 1.0f;
-	car->suspensionPower = 1.0f;
-	car->tirePower = 1.0f;
 
-	float friction = 0.999f;
 	
-	car->wheel.radius = 20.0f;
-	
-	car->backWheel.radius = 20.0f;
-	
-	car->wheel.position = (Vector2){0,0};
-	car->wheel.velocity = (Vector2){0,0};
-	car->wheel.onAir = 0;
-	car->wheel.color = BLACK;
-	
-	car->backWheel.color = BLACK;
 	
 	camera->offset = (Vector2){screenWidth/2, screenHeight/2+100};
 	camera->rotation = 0.0f;
 	camera->zoom = 1.0f;
+	float wheelOffset = 100.0f; 
+	car->backWheel.position = (Vector2){wheelOffset, 20};
 	
-	car->backWheel.position = (Vector2){0,0};
-	
-	
-	
-	car->body.width = 100; 
-	car->body.height = 50;
-	
-	rec->height = car->body.height;
-	rec->width = car->body.width;
-
-	car->body.rec = *rec;
-	car->body.color = BLACK;
 	
 	//INIT END
 	
@@ -83,11 +53,12 @@ int main()
 		
 		camera->target = car->wheel.position;
 		
-		car->backWheel.velocity = car->wheel.velocity;
 		
-		float wheelOffset = 100.0f; 
+		//car->backWheel.velocity = car->wheel.velocity;
 		
-		car->backWheel.position = (Vector2){car->wheel.position.x - wheelOffset, car->wheel.position.y};
+		
+		
+		
 	
 		
 		
@@ -101,23 +72,23 @@ int main()
 		if(IsKeyDown(KEY_RIGHT))
 		{
 			if(car->wheel.velocity.x<300)
-			car->wheel.velocity.x += 1.0f;
+			CarGas(car, 1.0f);
 		}
 		
 		if(IsKeyDown(KEY_LEFT))
 		{
 			if(car->wheel.velocity.x > 0)
 			{
-				car->wheel.velocity.x -= 0.2f;
+				CarGas(car, -0.2f);
 			}
 			else
 			{
 				if(car->wheel.velocity.x>-200)
-				car->wheel.velocity.x -= 1.0f;
+				CarGas(car, -1.0f);
 			}
 		}
 		
-		if(car->wheel.position.y + car->wheel.radius*2 >= base)
+		if(car->wheel.position.y + car->wheel.radius-1 >= base)
 		{
 			car->wheel.position.y = base-car->wheel.radius;
 			car->wheel.onAir = 0;
@@ -127,7 +98,7 @@ int main()
 			car->wheel.onAir = 1;
 		
 		
-		if(car->backWheel.position.y + car->backWheel.radius*2 >= backwheelBase)
+		if(car->backWheel.position.y + car->backWheel.radius-1 >= backwheelBase)
 		{
 			car->backWheel.position.y = backwheelBase-car->backWheel.radius;
 			car->backWheel.onAir = 0;
@@ -152,9 +123,6 @@ int main()
 			
 		
 		
-		if(car->backWheel.onAir && !car->wheel.onAir)
-			car->backWheel.position.y = backwheelBase-car->backWheel.radius;
-		
 		else
 		{
 			Vector2 vel = getSlopeX((Vector2){0,screenHeight/2}, (Vector2){screenWidth/2,screenHeight/1.5f}, car->backWheel.velocity);
@@ -163,18 +131,17 @@ int main()
 		}
 		
 		Vector2 distance = Vector2Subtract(car->backWheel.position, car->wheel.position);
-		
+		//car->backWheel.position = (Vector2){car->wheel.position.x - wheelOffset, backwheelBase-car->backWheel.radius};
 		car->body.position.x = car->backWheel.position.x;
 		car->body.position.y = car->backWheel.position.y - 200.0f;
 		
 		car->body.rotation = atan2f(distance.y, distance.x) * (180.0f / PI);
 		
-		rec->x = car->body.position.x;
-		rec->y = car->body.position.y;
 		
 		car->wheel.position.y = car->wheel.position.y + car->wheel.velocity.y*dt;
 		car->wheel.position.x = car->wheel.position.x + car->wheel.velocity.x*dt;
-		
+		car->backWheel.position.x = car->wheel.position.x-wheelOffset;
+
 		car->backWheel.position.y = car->backWheel.position.y + car->backWheel.velocity.y*dt;
 		car->backWheel.position.x = car->backWheel.position.x + car->backWheel.velocity.x*dt;
 		
@@ -195,10 +162,7 @@ int main()
 			DrawLineEx((Vector2){i, GetBase(i)}, (Vector2){i+15.0f, GetBase(i+15.0f)}, 4.0f, BLACK);
 		}
 		
-		DrawCircleV((Vector2){car->wheel.position.x, car->wheel.position.y}, car->wheel.radius, car->wheel.color);
-		DrawCircleV((Vector2){car->backWheel.position.x, car->backWheel.position.y}, car->backWheel.radius, car->backWheel.color);
-		
-		DrawRectanglePro(*rec, (Vector2){car->body.position.x/2.0f, car->body.position.y/2.0f}, car->body.rotation, car->body.color);
+		DrawCar(car);
 		
 		EndDrawing();
 		
