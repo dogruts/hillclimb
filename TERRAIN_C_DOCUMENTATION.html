@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>terrain.c - Detaylı Kod Açıklaması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            color: #1a5490;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            border-bottom: 3px solid #1a5490;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2980b9;
+            font-size: 1.8em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2980b9;
+            padding-left: 15px;
+        }
+        h3 {
+            color: #3498db;
+            font-size: 1.3em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h4 {
+            color: #16a085;
+            font-size: 1.1em;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        p {
+            margin-bottom: 10px;
+            text-align: justify;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d73a49;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #2c3e50;
+        }
+        td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        tr:hover {
+            background: #ecf0f1;
+        }
+        .function-block {
+            background: #ecf0f1;
+            border-left: 4px solid #16a085;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .highlight-box {
+            background: #fff9e6;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .summary-box {
+            background: #d5f4e6;
+            border-left: 4px solid #16a085;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .toc {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .toc a {
+            color: #2980b9;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .toc ul {
+            list-style-type: none;
+            margin-left: 0;
+        }
+        .toc li {
+            margin-bottom: 8px;
+        }
+        .toc > ul > li {
+            margin-left: 20px;
+        }
+        .toc > ul > li > ul > li {
+            margin-left: 40px;
+            font-size: 0.95em;
+        }
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+            }
+            h1 { page-break-after: avoid; }
+            h2 { page-break-after: avoid; }
+            h3 { page-break-after: avoid; }
+            pre { page-break-inside: avoid; }
+            table { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>terrain.c - Detaylı Kod Açıklaması</h1>
+        
+        <div class="toc">
+            <h3>İçindekiler</h3>
+            <ul>
+                <li><a href="#genel-bakis">Genel Bakış</a></li>
+                <li><a href="#include-ve-global">Include ve Global Değişkenler</a></li>
+                <li><a href="#fonksiyonlar">Fonksiyonlar</a>
+                    <ul>
+                        <li><a href="#yardimci">Yardımcı Fonksiyonlar</a></li>
+                        <li><a href="#veri-kayit">Veri Kayıt Fonksiyonları</a></li>
+                        <li><a href="#parcacik">Parçacık Sistemi</a></li>
+                        <li><a href="#koleksiyonlar">Koleksiyonlar (Coins, Fuel, Time)</a></li>
+                        <li><a href="#ui">UI Fonksiyonları</a></li>
+                        <li><a href="#ses">Ses Yönetimi</a></li>
+                        <li><a href="#grafik">Grafik Çizimi</a></li>
+                        <li><a href="#zemin">Zemin Üretimi ve Fiziği</a></li>
+                        <li><a href="#engeller">Engeller (Obstacles)</a></li>
+                    </ul>
+                </li>
+                <li><a href="#ozet">Özet Tablo</a></li>
+                <li><a href="#akis">Oyunun Ana Akışı</a></li>
+                <li><a href="#teknik">Teknik Detaylar</a></li>
+            </ul>
+        </div>
+
+        <h2 id="genel-bakis">Genel Bakış</h2>
+        <p><strong>terrain.c</strong> bir Hill Climb Racing oyununun zemin (terrain) sistemini ve genel oyun mantığını yönetir. Dosya şunları yapıyor:</p>
+        <ul>
+            <li><strong>Zemin oluşturma</strong>: Sinüs dalgaları kullanarak rastgele tepeler oluşturuyor</li>
+            <li><strong>Parçacık sistemi</strong>: Toz ve patlama efektleri oluşturuyor</li>
+            <li><strong>Koleksiyonlar</strong>: Madeni paralar, yakıt ve zaman bonus'u toplanabilir eşyalarını yönetiyor</li>
+            <li><strong>Engeller</strong>: Kayalar ve diğer fiziksel engelleri yerleştiriyor ve çarpışmayı kontrol ediyor</li>
+            <li><strong>UI ve Sesler</strong>: Menü, HUD, butonlar ve ses efektlerini yönetiyor</li>
+            <li><strong>Oyun durumu</strong>: Başlık ekranı, oynama, duraklatma ve oyun sonu durumlarını kontrol ediyor</li>
+            <li><strong>Veri tasarrufu</strong>: Oyuncunun en iyi mesafesi, coin sayısı vb. kaydediyor</li>
+        </ul>
+
+        <h2 id="include-ve-global">Include ve Global Değişkenler</h2>
+        <pre><code>#include "terrain.h"      // Başlık dosyası
+#include "car.h"          // Araba yapısı
+#include "raymath.h"      // Raylib matematik fonksiyonları
+#include &lt;math.h&gt;         // C matematik kitaplığı
+#include &lt;stdio.h&gt;        // Dosya I/O
+#include &lt;stdlib.h&gt;       // malloc, rand vb.</code></pre>
+
+        <h3>Global Değişkenler</h3>
+        <pre><code>Vector2  terrainPoints[MAX_POINTS];   // Zemin yükseklik noktaları
+int      terrainCount = 0;            // Kaç tane zemin noktamız var
+Obstacle obstacles[MAX_OBSTACLES];    // Kaya engelleri dizisi
+int      obstacleCount = 0;           // Kaç tane engel var</code></pre>
+
+        <h2 id="fonksiyonlar">Fonksiyonlar</h2>
+
+        <h3 id="yardimci">Yardımcı Fonksiyonlar</h3>
+
+        <h4>1. ClampFloat()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Bir sayıyı minimum ve maksimum değer arasında tutmak</p>
+            <p><strong>Kullanım</strong>: Yakıt, zaman, hız vb. sınırlanması gereken değerler için</p>
+            <p><strong>Örnek</strong>: <code>ClampFloat(150, 0, 100)</code> → <code>100</code> döndürür</p>
+        </div>
+
+        <h4>2. RandomFloatRange()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: İki değer arasında rastgele bir float üretmek</p>
+            <p><strong>Kullanım</strong>: Engelleri, parçacıkları ve eşyaları rastgele yerleştirmek için</p>
+            <p><strong>Örnek</strong>: <code>RandomFloatRange(10, 20)</code> → 10 ile 20 arasında rastgele sayı</p>
+        </div>
+
+        <h4>3. PointInRect()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Bir noktanın dikdörtgen içinde olup olmadığını kontrol etmek</p>
+            <p><strong>Kullanım</strong>: Buton tıklamalarını tespit etmek için</p>
+        </div>
+
+        <h3 id="veri-kayit">Veri Kayıt Fonksiyonları</h3>
+
+        <h4>4. LoadSaveData()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyuncunun önceki progresini yüklemek (savegame.txt'ten)</p>
+            <p><strong>Yükler</strong>:</p>
+            <ul>
+                <li><code>bestDistance</code>: En iyi mesafe kaydı</li>
+                <li><code>bestCoins</code>: En iyi para kazanç</li>
+                <li><code>soundEnabled</code>: Ses açık mı?</li>
+                <li><code>savedCoins</code>: Biriktirilen para</li>
+                <li><code>fuelUpgrade</code>: Yakıt geliştirmesi</li>
+            </ul>
+        </div>
+
+        <h4>5. SaveSaveData()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyunun progresini dosyaya kaydetmek</p>
+            <p><strong>Zaman</strong>: Oyun her bittiğinde çağrılır</p>
+        </div>
+
+        <h3 id="parcacik">Parçacık Sistemi</h3>
+
+        <h4>6. ResetParticles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyunun başında parçacık efektlerini temizlemek</p>
+        </div>
+
+        <h4>7. SpawnDust()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Eşya toplandığında (coin, yakıt) toz efekti oluşturmak</p>
+            <p><strong>Görünüş</strong>: Rengarenk parçacıklar havaya fışkırır</p>
+        </div>
+
+        <h4>8. UpdateParticles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Her frame'de parçacıkları hareket ettirmek</p>
+            <p><strong>Etkileri</strong>: Yerçekimi, hava direnci</p>
+        </div>
+
+        <h4>9. DrawParticles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Parçacıkları ekranda çizmek</p>
+            <p><strong>Efekt</strong>: Yaşlandıkça solup gidiyor (fade out efekti)</p>
+        </div>
+
+        <h3 id="koleksiyonlar">Koleksiyonlar (Coins, Fuel, Time)</h3>
+
+        <h4>10. SpawnItems()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyunun başında eşyaları zemin üzerine yerleştirmek</p>
+            <p><strong>Deseni</strong>: Fuel-Coin-Coin-Fuel-Coin-Coin-... şeklinde tekrarlı</p>
+        </div>
+
+        <h4>11. SpawnTimedCollectible()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyun sırasında arabanın önüne dinamik olarak eşya yerleştirmek</p>
+            <p><strong>Mantık</strong>: Arabanın 900-1500 unit ilerisine eşya spawnlar</p>
+        </div>
+
+        <h4>12. HandleCollectibles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Arabanın eşyalara çarpmasını kontrol etmek ve etki uygulamak</p>
+            <p><strong>Etkileri</strong>:</p>
+            <ul>
+                <li><strong>COIN</strong>: Puan artar, ses çalar</li>
+                <li><strong>FUEL</strong>: Yakıt 30 unit artar (max 100)</li>
+                <li><strong>TIME</strong>: Kalan zaman 15 saniye artar (max 99)</li>
+            </ul>
+        </div>
+
+        <h4>13. DrawCollectibleAtWorld()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Eşyaları dünyada görselleştirmek</p>
+            <p><strong>Görünüş</strong>:</p>
+            <ul>
+                <li><strong>COIN</strong>: Sarı daire (texture) - 64x64 pixel</li>
+                <li><strong>FUEL</strong>: Turuncu daire (texture) - 56x56 pixel</li>
+                <li><strong>TIME</strong>: Mavi çember + "T" harfi - 48 pixel radius</li>
+            </ul>
+        </div>
+
+        <h3 id="ui">UI Fonksiyonları</h3>
+
+        <h4>14. ButtonPressed()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Farenin buton üzerine tıklanıp tıklanmadığını kontrol etmek</p>
+            <p><strong>Geriye döndürür</strong>: <code>true</code> eğer tıklandıysa</p>
+        </div>
+
+        <h4>15. DrawButton()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: UI butonlarını çizmek</p>
+            <p><strong>Parametreler</strong>:</p>
+            <ul>
+                <li><code>button</code>: Buton yapısı (pozisyon, label)</li>
+                <li><code>bg</code>: Arka plan rengi</li>
+                <li><code>fg</code>: Metin rengi</li>
+            </ul>
+        </div>
+
+        <h3 id="ses">Ses Yönetimi</h3>
+
+        <h4>16. LoadMusicWithFallback()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Müziği yüklemeye çalış, dosya yoksa alternatif kullan</p>
+            <p><strong>Kullanım</strong>: <code>LoadMusicWithFallback("music1.mp3", "music2.ogg")</code></p>
+        </div>
+
+        <h4>17. ApplyAudioState()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyuncunun ses ayarlarına göre sesi konfigüre etmek</p>
+        </div>
+
+        <h3 id="grafik">Grafik Çizimi</h3>
+
+        <h4>18. DrawBackground()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyunun arka planını (gökyüzü, güneş, bulutlar, dağlar) çizmek</p>
+            <p><strong>Özellikler</strong>:</p>
+            <ul>
+                <li>Bulutlar oyuncunun hareketiyle paralaks efekti yapıyor</li>
+                <li>Dağlar arka planda hareket ediyor</li>
+                <li>Renk desteği yaratıyor (mavi gökyüzü → sarı)</li>
+            </ul>
+        </div>
+
+        <h4>19. DrawHud()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Ekranın üst kısmında oyun bilgilerini göstermek</p>
+            <p><strong>Gösterir</strong>:</p>
+            <ul>
+                <li>Yakıt çubuğu (renklendirmeli: yeşil > turuncu > kırmızı)</li>
+                <li>Hız (SPD)</li>
+                <li>Mesafe (DIST)</li>
+                <li>En iyi mesafe (BEST)</li>
+                <li>Hedef mesafe (GOAL)</li>
+                <li>Kalan zaman (TIME)</li>
+                <li>Tuş yardımı</li>
+            </ul>
+        </div>
+
+        <h4>20. DrawGameOverlay()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Menü, duraklatma ve oyun sonu ekranlarını çizmek</p>
+            <p><strong>3 Durum</strong>:</p>
+            <ol>
+                <li><strong>STATE_TITLE</strong>: Başlık ekranı (rekorlar, talimatlar)</li>
+                <li><strong>STATE_PAUSED</strong>: Duraklatılmış oyun (devam edin)</li>
+                <li><strong>STATE_GAME_OVER/WIN</strong>: Oyun bitti/kazandı</li>
+            </ol>
+        </div>
+
+        <h3 id="zemin">Zemin Üretimi ve Fiziği</h3>
+
+        <h4>21. GenerateTerrain()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyunun zemin haritasını türetmek</p>
+            <p><strong>Yöntem</strong>:</p>
+            <ol>
+                <li><strong>Sinüs dalgaları</strong>: 3 farklı frekansta sinüs fonksiyonları ekler</li>
+                <li><strong>Yumuşatma</strong>: Sert kenarları azaltmak için 2 kez yumuşatır</li>
+            </ol>
+            <p><strong>Matematiksel Açıklama</strong>:</p>
+            <ul>
+                <li>Frekans 0.0028: Geniş tepeler (~2240 unit araları)</li>
+                <li>Frekans 0.0095: Orta seviye (~660 unit araları)</li>
+                <li>Frekans 0.0210: Küçük detaylar (~300 unit araları)</li>
+            </ul>
+        </div>
+
+        <h4>22. GetTerrainY()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Herhangi bir X konumunda zemin yüksekliğini bulmak</p>
+            <p><strong>Yöntem</strong>: Linear interpolation (iki nokta arasında düz çizgi)</p>
+        </div>
+
+        <h4>23. GetTerrainSlopeAngle()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Bir noktada zemin eğiminin açısını hesaplamak (derece cinsinden)</p>
+            <p><strong>Formül</strong>: <code>angle = atan2(rise, run)</code></p>
+            <p><strong>Kullanım</strong>: Arabanın tekerleklerinin zemin açısına göre ayarlanması</p>
+        </div>
+
+        <h3 id="engeller">Engeller (Obstacles)</h3>
+
+        <h4>24. SpawnObstacles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Oyunun başında kayaları zemin üzerine yerleştirmek</p>
+            <p><strong>Deseni</strong>: İlk kaya 1600'de, sonra 1700 unit aralıkla, ±250 rasgele sapma</p>
+        </div>
+
+        <h4>25. DrawObstacles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Kayaları dünyada görselleştirmek</p>
+            <p><strong>Yapı</strong>:</p>
+            <ol>
+                <li>Gölge (derinlik)</li>
+                <li>Ana kütve (koyu gri)</li>
+                <li>Işık highlight (üst yüzey)</li>
+                <li>Sınır çizgisi (kontrastı artırır)</li>
+            </ol>
+        </div>
+
+        <h4>26. ApplyObstacles()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Arabanın kayalarla çarpışmasını simüle etmek</p>
+            <p><strong>Fiziği</strong>:</p>
+            <ol>
+                <li><strong>Elips çarpışma testi</strong>: Kaya ellips şekli + tekerlek dairesi</li>
+                <li><strong>Normal vektörü</strong>: Çarpışma yönünü belirler</li>
+                <li><strong>Sıçrama</strong>: 95 unit/s impuls</li>
+                <li><strong>Hız kaybı</strong>: 45-15% hız kaybı (dramatik efekt)</li>
+                <li><strong>Spin</strong>: Arabanın dönmesine neden olur</li>
+            </ol>
+        </div>
+
+        <h4>27. DrawTerrain()</h4>
+        <div class="function-block">
+            <p><strong>Amacı</strong>: Zemin görselini çizmek (toprak + çim)</p>
+            <p><strong>3 Katman</strong>:</p>
+            <ol>
+                <li><strong>Toprak kütlesi</strong> (koyu kahverengi): Zemin altındaki hacim</li>
+                <li><strong>Toprak bant</strong> (açık kahverengi): Derinlik efekti</li>
+                <li><strong>Çim çizgileri</strong> (yeşil): Yüzey detayı (3 kalınlıkta)</li>
+            </ol>
+        </div>
+
+        <h2 id="ozet">Özet Tablo</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fonksiyon</th>
+                    <th>Amaç</th>
+                    <th>Türü</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>ClampFloat</code></td>
+                    <td>Değeri min-max arasında sınırla</td>
+                    <td>Yardımcı</td>
+                </tr>
+                <tr>
+                    <td><code>RandomFloatRange</code></td>
+                    <td>Rasgele sayı üret</td>
+                    <td>Yardımcı</td>
+                </tr>
+                <tr>
+                    <td><code>PointInRect</code></td>
+                    <td>Noktanın dikdörtgende olup olmadığını kontrol et</td>
+                    <td>Yardımcı</td>
+                </tr>
+                <tr>
+                    <td><code>LoadSaveData</code></td>
+                    <td>Dosyadan oyun progresini yükle</td>
+                    <td>Veri I/O</td>
+                </tr>
+                <tr>
+                    <td><code>SaveSaveData</code></td>
+                    <td>Oyun progresini dosyaya kaydet</td>
+                    <td>Veri I/O</td>
+                </tr>
+                <tr>
+                    <td><code>GenerateTerrain</code></td>
+                    <td>Sinüs dalgalarından zemin oluştur</td>
+                    <td>Zemin</td>
+                </tr>
+                <tr>
+                    <td><code>GetTerrainY</code></td>
+                    <td>X'te zemin yüksekliğini bulunuz</td>
+                    <td>Zemin</td>
+                </tr>
+                <tr>
+                    <td><code>ApplyObstacles</code></td>
+                    <td>Kayalarla çarpışma kontrol et</td>
+                    <td>Engeller</td>
+                </tr>
+                <tr>
+                    <td><code>DrawTerrain</code></td>
+                    <td>Zemin toprak ve çimi çiz</td>
+                    <td>Zemin</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2 id="akis">Oyunun Ana Akışı</h2>
+        <div class="summary-box">
+            <ol>
+                <li><strong>Başlangıç</strong>: <code>GenerateTerrain()</code> → zemin noktaları üretilir</li>
+                <li><strong>Oyun Başlıyor</strong>: <code>SpawnItems()</code> ve <code>SpawnObstacles()</code> → eşyalar ve engeller yerleştirilir</li>
+                <li><strong>Her Frame</strong>:
+                    <ul>
+                        <li><code>UpdateParticles()</code> → parçacıklar hareket eder</li>
+                        <li><code>ApplyObstacles()</code> → kaya çarpışmaları kontrol edilir</li>
+                        <li><code>HandleCollectibles()</code> → eşya toplanması kontrol edilir</li>
+                        <li><code>SpawnTimedCollectible()</code> → yeni eşya yaratılabilir</li>
+                    </ul>
+                </li>
+                <li><strong>Çizim</strong>:
+                    <ul>
+                        <li><code>DrawBackground()</code> → arka plan</li>
+                        <li><code>DrawTerrain()</code> → zemin</li>
+                        <li><code>DrawObstacles()</code> → engeller</li>
+                        <li><code>DrawCollectibleAtWorld()</code> → eşyalar</li>
+                        <li><code>DrawParticles()</code> → parçacık efektleri</li>
+                        <li><code>DrawHud()</code> → oyun bilgileri</li>
+                        <li><code>DrawGameOverlay()</code> → menü/duraklatma</li>
+                    </ul>
+                </li>
+                <li><strong>Veri</strong>: <code>SaveSaveData()</code> → oyun bittiğinde progres kaydedilir</li>
+            </ol>
+        </div>
+
+        <h2 id="teknik">Teknik Detaylar</h2>
+
+        <h3>Kullanılan Raylib Fonksiyonları</h3>
+        <ul>
+            <li><code>DrawRectangleGradientV()</code>: Degrade arka plan</li>
+            <li><code>DrawCircle()</code>, <code>DrawCircleV()</code>: Daire çizimi</li>
+            <li><code>DrawEllipse()</code>, <code>DrawEllipseLines()</code>: Elips çizimi</li>
+            <li><code>DrawTriangle()</code>, <code>DrawTriangleStrip()</code>: Üçgen çizimi</li>
+            <li><code>DrawLineEx()</code>: Çizgi çizimi</li>
+            <li><code>CheckCollisionCircles()</code>: Çember çarpışma testi</li>
+            <li><code>PlaySound()</code>, <code>PlayMusicStream()</code>: Ses oynatma</li>
+            <li><code>GetFrameTime()</code>: Frame zamanı (dt)</li>
+        </ul>
+
+        <h3>Fizik Sabitler</h3>
+        <table>
+            <tr>
+                <th>Sabit</th>
+                <th>Değer</th>
+                <th>Anlamı</th>
+            </tr>
+            <tr>
+                <td>Gravity</td>
+                <td>500 units/s²</td>
+                <td>Aşağı çekme kuvveti</td>
+            </tr>
+            <tr>
+                <td>Friction</td>
+                <td>0.8</td>
+                <td>Hava direnci</td>
+            </tr>
+            <tr>
+                <td>Rock Bounce</td>
+                <td>95 units/s</td>
+                <td>Çarpışma kuvveti</td>
+            </tr>
+            <tr>
+                <td>Height Loss</td>
+                <td>55%</td>
+                <td>Hız kaybı (dramatik çevirme)</td>
+            </tr>
+        </table>
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #ddd;">
+        <p style="text-align: center; color: #666; margin-top: 30px;">
+            <strong>Döküman Oluşturma Tarihi:</strong> 13 Mayıs 2026<br>
+            <strong>Dosya:</strong> /home/tekin/hill/terrain.c<br>
+            <strong>İçerik:</strong> 27 fonksiyonun detaylı açıklaması, örnekler ve teknik detaylar
+        </p>
+    </div>
+
+    <script>
+        // Basit print desteği
+        window.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+        });
+    </script>
+</body>
+</html>
